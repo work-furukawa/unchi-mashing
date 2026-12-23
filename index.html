@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#a5e1e6">
+  <meta name="description" content="制限時間内に画面を連打して自己ベストを更新する、一人用の暇つぶしゲーム。">
+  <title>うんち連打</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💩</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="home" class="screen home">
+    <canvas id="mascot" class="mascot" width="400" height="400" aria-hidden="true"></canvas>
+    <h1>うんち連打</h1>
+    <p id="home-message" role="status">何秒間、連打する？</p>
+    <ul id="durations" class="durations"></ul>
+  </main>
+
+  <main id="play" class="screen play" hidden>
+    <div class="timer">
+      <span class="roll" aria-hidden="true"></span>
+      <div class="timer-track"><div id="timer-paper" class="paper"></div></div>
+      <span id="timer-text" class="timer-text"></span>
+    </div>
+    <div id="count" class="count">0</div>
+    <div id="cue" class="cue" role="status"></div>
+  </main>
+
+  <main id="result" class="screen result" hidden>
+    <h2 id="result-title" tabindex="-1"></h2>
+    <p class="score"><span id="score"></span><span class="unit">回</span></p>
+    <p id="result-best" class="result-best"></p>
+    <p id="result-pace"></p>
+    <div class="actions">
+      <button id="retry" class="primary" type="button">もう一回</button>
+      <button id="back" type="button">秒数を選ぶ</button>
+    </div>
+  </main>
+
+  <canvas id="effects" class="effects" aria-hidden="true"></canvas>
+  <button id="mute" class="mute" type="button"></button>
+
+  <script src="js/logic.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
