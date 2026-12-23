@@ -1,0 +1,190 @@
+:root {
+  --tile: #a5e1e6;
+  --grout: #c9f1f3;
+  --ink: #43200f;
+  --paper: #fffdf8;
+  --paper-shade: #dfe6e4;
+  --pink: #ff7fa3;
+  --yellow: #ffd83d;
+  --roll: 48px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  color: var(--ink);
+  background-color: var(--tile);
+  background-image:
+    linear-gradient(var(--grout) 4px, transparent 4px),
+    linear-gradient(90deg, var(--grout) 4px, transparent 4px);
+  background-size: 72px 72px;
+  font-family: "Mochiy Pop One", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  line-height: 1.4;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding:
+    calc(20px + env(safe-area-inset-top))
+    calc(20px + env(safe-area-inset-right))
+    calc(20px + env(safe-area-inset-bottom))
+    calc(20px + env(safe-area-inset-left));
+}
+
+.home, .result { overflow-y: auto; }
+/* 高さが足りないときも上端が切れない中央寄せ */
+.home::before, .home::after, .result::before, .result::after { content: ""; margin: auto; }
+
+/* ホーム */
+.mascot { width: min(38vw, 21vh, 180px); height: auto; flex: none; }
+h1 { font-size: clamp(38px, 11vw, 64px); font-weight: 400; line-height: 1.2; }
+#home-message { margin: 6px 0 20px; text-align: center; }
+
+.durations {
+  list-style: none;
+  width: min(100%, 460px);
+  display: grid;
+  gap: 12px;
+}
+
+/* 秒数が長いほど紙も長い */
+.strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: var(--length);
+  min-width: max-content;
+  height: var(--roll);
+  padding: 0 18px 0 calc(var(--roll) + 12px);
+  border: 0;
+  background: none;
+  white-space: nowrap;
+}
+.strip .paper { position: absolute; inset: 5px 0 5px calc(var(--roll) / 2); z-index: -1; }
+.strip .roll { position: absolute; left: 0; top: 0; }
+.strip .seconds { font-size: 24px; }
+.strip .best { font-size: 13px; }
+.strip { z-index: 0; transition: transform 0.12s; }
+.strip:active { transform: translateX(6px); }
+@media (hover: hover) { .strip:hover .paper { background-color: var(--yellow); } }
+
+.paper {
+  background-color: var(--paper);
+  /* ミシン目 */
+  background-image: repeating-linear-gradient(90deg, transparent 0 54px, var(--paper-shade) 54px 56px);
+  border-bottom: 3px solid var(--paper-shade);
+}
+
+.roll {
+  width: var(--roll);
+  height: var(--roll);
+  flex: none;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: radial-gradient(circle,
+    var(--ink) 0 17%, #c79a6b 18% 27%, var(--paper) 28% 42%,
+    var(--paper-shade) 43% 46%, var(--paper) 47% 60%, var(--paper-shade) 61% 64%, var(--paper) 65%);
+}
+
+/* プレイ */
+/* 飛び散るうんちより手前に回数を出す */
+.play { z-index: 1; touch-action: none; cursor: pointer; }
+.timer {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  /* 右上の消音ボタンの分を空ける */
+  margin-right: 60px;
+}
+.timer .roll { position: relative; z-index: 1; }
+.timer-track { flex: 1; height: 38px; margin-left: calc(var(--roll) / -2); overflow: hidden; }
+.timer-track .paper { height: 100%; }
+.timer-text { width: 2.4em; text-align: right; font-size: 26px; font-variant-numeric: tabular-nums; }
+.timer-text.hurry { color: #b3123f; }
+
+.count, .cue, .score {
+  color: var(--paper);
+  -webkit-text-stroke: 0.16em var(--ink);
+  paint-order: stroke fill;
+  line-height: 1;
+}
+/* 回数は上に固定する。下はタップで弾ける場所 */
+.count { position: fixed; top: 14vh; font-size: clamp(72px, min(25vw, 20vh), 200px); pointer-events: none; }
+.cue {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(120px, min(38vw, 50vh), 320px);
+  color: var(--yellow);
+  pointer-events: none;
+}
+.cue.go { font-size: clamp(88px, min(26vw, 50vh), 260px); }
+
+/* 結果 */
+.result { text-align: center; }
+h2 { font-size: clamp(24px, 6vw, 36px); font-weight: 400; outline: none; }
+.score { margin: 16px 0; font-size: clamp(96px, min(32vw, 34vh), 220px); }
+.score .unit { font-size: 0.26em; margin-left: 0.4em; color: var(--ink); -webkit-text-stroke: 0; }
+.result-best { font-size: 20px; }
+.result.is-best .score { color: var(--yellow); }
+.actions { display: grid; gap: 14px; width: min(100%, 320px); margin-top: 28px; }
+.actions button {
+  min-height: 56px;
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  background: var(--paper);
+  font-size: 18px;
+}
+.actions .primary { min-height: 68px; border-radius: 34px; background: var(--pink); font-size: 24px; }
+.actions button:active { transform: translateY(3px); }
+.actions button:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+.effects { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.mute {
+  position: fixed;
+  z-index: 2;
+  top: calc(20px + env(safe-area-inset-top));
+  right: calc(20px + env(safe-area-inset-right));
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.mute svg { width: 26px; height: 26px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cue.show { animation: cue 0.5s ease-out; }
+  .cue.go { animation: go 0.6s ease-in forwards; }
+}
+@keyframes cue { from { transform: scale(1.7); opacity: 0; } 40% { transform: scale(0.95); opacity: 1; } }
+@keyframes go { 0% { transform: scale(0.6); } 25% { transform: scale(1.1); } 60% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
