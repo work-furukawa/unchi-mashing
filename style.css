@@ -21,10 +21,6 @@ html, body {
 body {
   color: var(--ink);
   background-color: var(--tile);
-  background-image:
-    linear-gradient(var(--grout) 4px, transparent 4px),
-    linear-gradient(90deg, var(--grout) 4px, transparent 4px);
-  background-size: 72px 72px;
   font-family: "Mochiy Pop One", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
   line-height: 1.4;
   -webkit-user-select: none;
@@ -41,6 +37,32 @@ button {
 }
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 
+/* 背景。画面全体と、設定画面の見本の両方で使う */
+.backdrop { position: fixed; inset: 0; }
+[data-bg] { background: var(--tile) center / cover no-repeat; }
+[data-bg="toilet"] {
+  --size: 72px;
+  --line: 4px;
+  background-image:
+    linear-gradient(var(--grout) var(--line), transparent var(--line)),
+    linear-gradient(90deg, var(--grout) var(--line), transparent var(--line));
+  background-position: 0 0;
+  background-size: var(--size) var(--size);
+  background-repeat: repeat;
+}
+[data-bg="toilet"].preview { --size: 22px; --line: 2px; }
+[data-bg="battlefield"] { background-image: url("img/battlefield.svg"); }
+[data-bg="ring"] { background-image: url("img/ring.svg"); }
+[data-bg="dojo"] { background-image: url("img/dojo.svg"); }
+
+/* どの背景でも読めるように白く縁取る */
+h1, h2, legend, #home-message, .timer-text, .result-best, #result-pace, .score .unit {
+  text-shadow:
+    2px 0 var(--paper), -2px 0 var(--paper), 0 2px var(--paper), 0 -2px var(--paper),
+    1.5px 1.5px var(--paper), -1.5px 1.5px var(--paper),
+    1.5px -1.5px var(--paper), -1.5px -1.5px var(--paper);
+}
+
 .screen {
   position: fixed;
   inset: 0;
@@ -54,9 +76,9 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
     calc(20px + env(safe-area-inset-left));
 }
 
-.home, .result { overflow-y: auto; }
+.home, .settings, .result { overflow-y: auto; }
 /* 高さが足りないときも上端が切れない中央寄せ */
-.home::before, .home::after, .result::before, .result::after { content: ""; margin: auto; }
+.home::before, .home::after, .settings::before, .settings::after, .result::before, .result::after { content: ""; margin: auto; }
 
 /* ホーム */
 .mascot { width: min(38vw, 21vh, 180px); height: auto; flex: none; }
@@ -110,6 +132,39 @@ h1 { font-size: clamp(38px, 11vw, 64px); font-weight: 400; line-height: 1.2; }
     var(--ink) 0 17%, #c79a6b 18% 27%, var(--paper) 28% 42%,
     var(--paper-shade) 43% 46%, var(--paper) 47% 60%, var(--paper-shade) 61% 64%, var(--paper) 65%);
 }
+
+/* 設定 */
+.open-settings {
+  position: absolute;
+  top: calc(20px + env(safe-area-inset-top));
+  left: calc(20px + env(safe-area-inset-left));
+  height: 48px;
+  padding: 0 20px;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: var(--paper);
+}
+fieldset { width: min(100%, 680px); margin-top: 16px; border: 0; }
+legend { font-size: 18px; margin-bottom: 6px; }
+.options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 600px) { .options { grid-template-columns: repeat(4, 1fr); } }
+.option {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  font-size: 13px;
+  line-height: 30px;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.option input { position: absolute; opacity: 0; }
+.option .preview { display: block; width: 100%; height: 60px; object-fit: contain; }
+.option canvas.preview { padding: 4px; }
+@media (min-height: 760px) { .option .preview { height: 92px; } }
+.option:has(input:checked) { background: var(--yellow); box-shadow: 0 0 0 4px var(--yellow), 0 0 0 7px var(--ink); }
+.option:has(input:focus-visible) { outline: 4px solid var(--ink); outline-offset: 9px; }
 
 /* プレイ */
 /* 飛び散るうんちより手前に回数を出す */

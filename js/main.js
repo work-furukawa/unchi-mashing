@@ -2,7 +2,9 @@
 (function () {
   'use strict';
 
-  const { DURATIONS, tierOf, perSecond, createBestStore } = window.Logic;
+  const {
+    DURATIONS, BACKGROUNDS, POOPS, tierOf, perSecond, createBestStore, createChoiceStore,
+  } = window.Logic;
   const COUNTDOWN_STEP_MS = 800;
   const GO_VISIBLE_MS = 600;
   const RESULT_LOCK_MS = 1000;
@@ -10,7 +12,7 @@
   const HOME_MESSAGE = '何秒間、連打する？';
 
   const $ = (id) => document.getElementById(id);
-  const screens = { home: $('home'), play: $('play'), result: $('result') };
+  const screens = { home: $('home'), settings: $('settings'), play: $('play'), result: $('result') };
   const countEl = $('count');
   const cueEl = $('cue');
   const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,8 +25,10 @@
     storage = null;
   }
   const best = createBestStore(storage);
+  const background = createChoiceStore(storage, 'background', BACKGROUNDS);
+  const poop = createChoiceStore(storage, 'poop', POOPS);
 
-  let phase = 'home'; // home → countdown → playing → result
+  let phase = 'home'; // home ⇄ settings、home → countdown → playing → result
   let seconds = DURATIONS[0];
   let count = 0;
   let endAt = 0;
@@ -71,6 +75,59 @@
       item.append(button);
       $('durations').append(item);
     }
+  }
+
+  // --- 設定 ---
+
+  function applyBackground() {
+    $('backdrop').dataset.bg = background.get();
+  }
+
+  function applyPoop() {
+    Effects.setDesign(poop.get());
+    Poop.draw($('mascot'), 0, poop.get());
+  }
+
+  function buildOptions(container, name, options, store, createPreview, apply) {
+    for (const { id, label } of options) {
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = name;
+      input.value = id;
+      input.checked = store.get() === id;
+      input.addEventListener('change', () => {
+        store.set(id);
+        apply();
+      });
+      const text = document.createElement('span');
+      text.textContent = label;
+      const option = document.createElement('label');
+      option.className = 'option';
+      option.append(input, createPreview(id), text);
+      container.append(option);
+    }
+  }
+
+  function backgroundPreview(id) {
+    const preview = document.createElement('div');
+    preview.className = 'preview';
+    preview.dataset.bg = id;
+    return preview;
+  }
+
+  function poopPreview(id) {
+    const preview = document.createElement('canvas');
+    preview.className = 'preview';
+    preview.width = preview.height = 240;
+    Poop.draw(preview, 0, id);
+    return preview;
+  }
+
+  function showSettings() {
+    phase = 'settings';
+    show('settings');
+    screens.settings.scrollTop = 0;
+    $('settings-title').focus();
   }
 
   // --- カウントダウン ---
@@ -221,6 +278,9 @@
   $('retry').addEventListener('click', () => startCountdown(seconds));
   $('back').addEventListener('click', () => showHome());
 
+  $('open-settings').addEventListener('click', showSettings);
+  $('close-settings').addEventListener('click', () => showHome());
+
   // --- 消音 ---
 
   const SPEAKER = '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>';
@@ -253,7 +313,10 @@
     savedMute = false;
   }
 
-  Effects.drawPoop($('mascot'), 0);
+  applyBackground();
+  applyPoop();
+  buildOptions($('background-options'), 'background', BACKGROUNDS, background, backgroundPreview, applyBackground);
+  buildOptions($('poop-options'), 'poop', POOPS, poop, poopPreview, applyPoop);
   buildDurations();
   setMuted(savedMute);
   showHome();

@@ -4,6 +4,20 @@
 
   const DURATIONS = [10, 20, 30, 45, 60];
 
+  // 先頭が初期値
+  const BACKGROUNDS = [
+    { id: 'toilet', label: 'トイレ' },
+    { id: 'battlefield', label: '戦場' },
+    { id: 'ring', label: 'ボクシングのリング' },
+    { id: 'dojo', label: '道場' },
+  ];
+  const POOPS = [
+    { id: 'normal', label: 'ノーマル' },
+    { id: 'otaku', label: 'オタク風' },
+    { id: 'gal', label: 'ギャル風' },
+    { id: 'elder', label: 'お年寄り風' },
+  ];
+
   // 0: 通常 / 1: 10の倍数 / 2: 100の倍数
   function tierOf(count) {
     if (count <= 0) return 0;
@@ -45,7 +59,35 @@
     return { get, submit };
   }
 
-  const Logic = { DURATIONS, tierOf, perSecond, createBestStore };
+  // options の中から1つを選んで覚えておく
+  function createChoiceStore(storage, name, options) {
+    const key = `unchi-mashing.${name}`;
+    const isValid = (id) => options.some((option) => option.id === id);
+
+    let current = options[0].id;
+    try {
+      const saved = storage.getItem(key);
+      if (isValid(saved)) current = saved;
+    } catch {
+      // 読み込めないときは初期値のまま
+    }
+
+    function set(id) {
+      if (!isValid(id)) return;
+      current = id;
+      try {
+        storage.setItem(key, id);
+      } catch {
+        // 保存できなくても今回の選択は効く
+      }
+    }
+
+    return { get: () => current, set };
+  }
+
+  const Logic = {
+    DURATIONS, BACKGROUNDS, POOPS, tierOf, perSecond, createBestStore, createChoiceStore,
+  };
   if (typeof module !== 'undefined') module.exports = Logic;
   else root.Logic = Logic;
 })(globalThis);
