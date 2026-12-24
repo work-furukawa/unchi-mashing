@@ -1,6 +1,14 @@
 # うんち連打 (unchi-mashing)
 
-制限時間内に画面を連打して自己ベストを更新する、一人用の暇つぶしブラウザゲームです。PCでもスマホでも遊べます。
+制限時間内に画面を連打して自己ベストを更新する、一人用の暇つぶしゲームです。
+
+**▶ 遊ぶ: https://work-furukawa.github.io/unchi-mashing/**
+
+| <img src="docs/img/icon-pc.svg" width="72" alt=""> | <img src="docs/img/icon-phone.svg" width="72" alt=""> |
+|:---:|:---:|
+| PC | スマホ |
+
+PCでもスマホでも、ブラウザだけで遊べます。インストールは不要です。
 
 ## 遊び方
 
@@ -22,7 +30,7 @@
 python3 -m http.server 8000
 ```
 
-静的ファイルだけなので、GitHub Pages などにそのまま公開できます。
+`main` に反映すると、テストに通ったものが GitHub Pages へ自動で公開されます。
 
 ## テスト
 
