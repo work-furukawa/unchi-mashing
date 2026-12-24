@@ -13,11 +13,29 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="backdrop" class="backdrop"></div>
+
   <main id="home" class="screen home">
+    <button id="open-settings" class="open-settings" type="button">設定</button>
     <canvas id="mascot" class="mascot" width="400" height="400" aria-hidden="true"></canvas>
     <h1>うんち連打</h1>
     <p id="home-message" role="status">何秒間、連打する？</p>
     <ul id="durations" class="durations"></ul>
+  </main>
+
+  <main id="settings" class="screen settings" hidden>
+    <h2 id="settings-title" tabindex="-1">設定</h2>
+    <fieldset>
+      <legend>背景</legend>
+      <div id="background-options" class="options"></div>
+    </fieldset>
+    <fieldset>
+      <legend>うんち</legend>
+      <div id="poop-options" class="options"></div>
+    </fieldset>
+    <div class="actions">
+      <button id="close-settings" class="primary" type="button">決定</button>
+    </div>
   </main>
 
   <main id="play" class="screen play" hidden>
@@ -46,6 +64,7 @@
 
   <script src="js/logic.js"></script>
   <script src="js/sound.js"></script>
+  <script src="js/poop.js"></script>
   <script src="js/effects.js"></script>
   <script src="js/main.js"></script>
 </body>

@@ -1,4 +1,4 @@
-// うんちの絵と、弾け飛ぶ演出。画面全体を覆う1枚の canvas に描く。
+// うんちが弾け飛ぶ演出。画面全体を覆う1枚の canvas に描く。
 window.Effects = (function () {
   'use strict';
 
@@ -7,9 +7,9 @@ window.Effects = (function () {
   const SPRITE_SIZE = 256;
   // tier ごとの見た目（通常 / 10の倍数 / 100の倍数）
   const TIERS = [
-    { size: 92, pieces: 6, speed: 430, body: '#9a5a2c', shade: '#7c4420', light: '#c98a55' },
-    { size: 150, pieces: 11, speed: 580, body: '#ff7fa3', shade: '#e95a85', light: '#ffc2d3' },
-    { size: 250, pieces: 24, speed: 820, body: '#ffc928', shade: '#eda400', light: '#fff0a8' },
+    { size: 92, pieces: 6, speed: 430 },
+    { size: 150, pieces: 11, speed: 580 },
+    { size: 250, pieces: 24, speed: 820 },
   ];
   const INK = '#43200f';
   const NUMBER_SIZE = [0, 76, 140];
@@ -18,85 +18,16 @@ window.Effects = (function () {
   const canvas = document.getElementById('effects');
   const g = canvas.getContext('2d');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const sprites = TIERS.map((_, tier) => {
+  // 毎フレーム描き直さずに済むよう、絵は先に画像にしておく
+  const sprites = TIERS.map(() => {
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = SPRITE_SIZE;
-    paintPoop(sprite.getContext('2d'), SPRITE_SIZE, tier);
     return sprite;
   });
 
   let items = [];
   let running = false;
   let last = 0;
-
-  // 100x100 の座標で描いて size に拡大する
-  function paintPoop(c, size, tier) {
-    const { body, shade, light } = TIERS[tier];
-    c.save();
-    c.scale(size / 100, size / 100);
-    c.lineJoin = c.lineCap = 'round';
-
-    const shape = new Path2D();
-    shape.moveTo(20, 91);
-    shape.bezierCurveTo(1, 91, 1, 66, 18, 65);
-    shape.bezierCurveTo(9, 53, 17, 43, 29, 43);
-    shape.bezierCurveTo(23, 31, 33, 26, 43, 24);
-    shape.bezierCurveTo(52, 22, 54, 15, 48, 7);
-    shape.bezierCurveTo(67, 9, 76, 25, 69, 42);
-    shape.bezierCurveTo(84, 43, 90, 54, 82, 65);
-    shape.bezierCurveTo(99, 66, 99, 91, 80, 91);
-    shape.closePath();
-
-    c.fillStyle = body;
-    c.fill(shape);
-
-    c.save();
-    c.clip(shape);
-    c.strokeStyle = shade;
-    c.lineWidth = 5;
-    for (const [x1, y1, cy, x2, y2] of [[27, 43, 52, 71, 41], [16, 65, 76, 84, 64]]) {
-      c.beginPath();
-      c.moveTo(x1, y1);
-      c.quadraticCurveTo(50, cy, x2, y2);
-      c.stroke();
-    }
-    c.strokeStyle = light;
-    c.lineWidth = 4.5;
-    for (const [x1, y1, x2, y2] of [[36, 32, 42, 30], [21, 53, 25, 49], [12, 77, 17, 72]]) {
-      c.beginPath();
-      c.moveTo(x1, y1);
-      c.lineTo(x2, y2);
-      c.stroke();
-    }
-    c.restore();
-
-    c.strokeStyle = INK;
-    c.lineWidth = 4;
-    c.stroke(shape);
-
-    for (const x of [38, 62]) {
-      c.fillStyle = '#fff';
-      c.beginPath();
-      c.ellipse(x, 58, 7.5, 9, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = INK;
-      c.beginPath();
-      c.ellipse(x, 59, 4.4, 5.8, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = '#fff';
-      c.beginPath();
-      c.arc(x + 1.6, 56.5, 1.7, 0, Math.PI * 2);
-      c.fill();
-    }
-    c.fillStyle = INK;
-    c.beginPath();
-    c.moveTo(42, 72);
-    c.quadraticCurveTo(50, 74, 58, 72);
-    c.quadraticCurveTo(57, 84, 50, 84);
-    c.quadraticCurveTo(43, 84, 42, 72);
-    c.fill();
-    c.restore();
-  }
 
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -212,15 +143,12 @@ window.Effects = (function () {
     items = [];
   }
 
-  // 画面に置く静止画のうんち
-  function drawPoop(target, tier) {
-    const c = target.getContext('2d');
-    c.clearRect(0, 0, target.width, target.height);
-    paintPoop(c, target.width, tier);
+  function setDesign(design) {
+    sprites.forEach((sprite, tier) => Poop.draw(sprite, tier, design));
   }
 
   window.addEventListener('resize', resize);
   resize();
 
-  return { burst, clear, drawPoop };
+  return { burst, clear, setDesign };
 })();

@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { DURATIONS, tierOf, perSecond, createBestStore } = require('../js/logic.js');
+const {
+  DURATIONS, BACKGROUNDS, POOPS, tierOf, perSecond, createBestStore, createChoiceStore,
+} = require('../js/logic.js');
 
 function fakeStorage(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -62,4 +64,33 @@ test('保存できない環境でも、開いている間はベストを覚え�
     assert.equal(best.get(10), 30);
     assert.equal(best.submit(10, 20), false);
   }
+});
+
+test('背景とうんちは4種類ずつで、先頭が初期値', () => {
+  assert.deepEqual(BACKGROUNDS.map((b) => b.id), ['toilet', 'battlefield', 'ring', 'dojo']);
+  assert.deepEqual(POOPS.map((p) => p.id), ['normal', 'otaku', 'gal', 'elder']);
+  assert.equal(createChoiceStore(fakeStorage(), 'background', BACKGROUNDS).get(), 'toilet');
+});
+
+test('選んだデザインは項目ごとに保存される', () => {
+  const storage = fakeStorage();
+  createChoiceStore(storage, 'background', BACKGROUNDS).set('dojo');
+  assert.equal(createChoiceStore(storage, 'background', BACKGROUNDS).get(), 'dojo');
+  assert.equal(createChoiceStore(storage, 'poop', POOPS).get(), 'normal');
+});
+
+test('存在しないデザインは初期値として扱い、選択もできない', () => {
+  const storage = fakeStorage({ 'unchi-mashing.poop': 'unknown' });
+  const poop = createChoiceStore(storage, 'poop', POOPS);
+  assert.equal(poop.get(), 'normal');
+  poop.set('gal');
+  poop.set('unknown');
+  assert.equal(poop.get(), 'gal');
+});
+
+test('保存できない環境でも、開いている間は選択を覚えている', () => {
+  const poop = createChoiceStore(null, 'poop', POOPS);
+  assert.equal(poop.get(), 'normal');
+  poop.set('elder');
+  assert.equal(poop.get(), 'elder');
 });
