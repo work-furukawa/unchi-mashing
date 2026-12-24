@@ -81,8 +81,10 @@ h1, h2, legend, #home-message, .timer-text, .result-best, #result-pace, .score .
 .home::before, .home::after, .settings::before, .settings::after, .result::before, .result::after { content: ""; margin: auto; }
 
 /* ホーム */
-.mascot { width: min(38vw, 21vh, 180px); height: auto; flex: none; }
-h1 { font-size: clamp(38px, 11vw, 64px); font-weight: 400; line-height: 1.2; }
+.mascot { width: min(38vw, 18vh, 180px); height: auto; flex: none; }
+.title { display: flex; align-items: center; gap: 0.2em; font-size: clamp(38px, 11vw, 64px); }
+.logo { height: 2.4em; width: auto; flex: none; }
+h1 { font-size: 1em; font-weight: 400; line-height: 1.2; white-space: nowrap; }
 #home-message { margin: 6px 0 20px; text-align: center; }
 
 .durations {
